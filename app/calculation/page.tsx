@@ -3,8 +3,9 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { Suspense } from "react";
 import prisma from "@/lib/prisma";
+import type { Prisma } from "@/app/generated/prisma/client";
 import { requireSession } from "@/lib/session";
-import { criteria, calculateRocWeights, convertToScore } from "@/src/lib/criteria";
+import { buildCriteriaSnapshot, convertToScore } from "@/src/lib/criteria";
 import { calculateWaspas } from "@/src/lib/waspas";
 
 import { AppLayout } from "@/app/components/AppLayout";
@@ -25,12 +26,13 @@ interface ApplicantRow {
 }
 
 function buildWaspasInput(applicants: ApplicantRow[]) {
-  const weights = calculateRocWeights(criteria.length);
+  const snapshot = buildCriteriaSnapshot();
   return {
-    criteriaConfig: criteria.map((c, idx) => ({
+    criteriaSnapshot: snapshot,
+    criteriaConfig: snapshot.map((c) => ({
       code: c.code,
       type: c.type,
-      weight: weights[idx],
+      weight: c.weight,
     })),
     alternatives: applicants.map((app) => ({
       id: String(app.id),
@@ -54,11 +56,13 @@ export async function calculateAction() {
     redirect("/calculation?error=" + encodeURIComponent("Isi data pengaju terlebih dahulu"));
   }
 
-  const { criteriaConfig, alternatives } = buildWaspasInput(applicants);
+  const { criteriaConfig, criteriaSnapshot, alternatives } = buildWaspasInput(applicants);
   const waspasOutput = calculateWaspas(alternatives, criteriaConfig);
 
   await prisma.$transaction(async (tx) => {
-    const calculation = await tx.calculation.create({ data: {} });
+    const calculation = await tx.calculation.create({
+      data: { kriteriaBobot: criteriaSnapshot as unknown as Prisma.InputJsonValue },
+    });
 
     for (const res of waspasOutput.results) {
       const applicant = applicants.find((a) => String(a.id) === res.id)!;
@@ -121,8 +125,6 @@ async function CalculationContent({ searchParams }: PageProps) {
   }
 
   const results = latestCalculation?.results || [];
-  const topN = results.slice(0, 3);
-  const totalPinjamanTop3 = topN.reduce((sum, r) => sum + r.pinjamanDiajukan, 0);
 
   return (
     <AppLayout sessionUsername={sessionUsername}>
@@ -143,7 +145,7 @@ async function CalculationContent({ searchParams }: PageProps) {
               </Link>
               <Link href="/calculation/history">
                 <Button variant="secondary" className="text-xs">
-                  📜 Riwayat Laporan
+                  Riwayat Laporan
                 </Button>
               </Link>
             </div>
@@ -182,11 +184,10 @@ async function CalculationContent({ searchParams }: PageProps) {
           {waspasOutput && (
             <Card
               title="Rincian Matriks"
-              description="Opsional — rincian perhitungan di balik layar."
             >
               <details className="border border-[#e6e2dc] rounded-xl p-4 bg-[#fcfbf9] mt-2">
                 <summary className="font-semibold text-sm text-[#1b4d3e] cursor-pointer select-none">
-                  Lihat matriks keputusan (<Tex>{"X"}</Tex>) dan matriks normalisasi (<Tex>{"r_{ij}"}</Tex>)
+                  Lihat matriks keputusan (<Tex>{"X"}</Tex>) dan matriks normalisasi (<Tex>{"R"}</Tex>)
                 </summary>
 
                 <div className="space-y-6 pt-4">
@@ -224,29 +225,29 @@ async function CalculationContent({ searchParams }: PageProps) {
 
                   <div>
                     <h4 className="font-semibold text-[#1f1e1c] text-sm mb-2">
-                      2. Matriks Normalisasi (<Tex>{"r_{ij}"}</Tex>)
+                      2. Matriks Normalisasi (<Tex>{"R"}</Tex>)
                     </h4>
                     <div className="overflow-x-auto">
                       <table className="min-w-full divide-y divide-[#e6e2dc] border border-[#e6e2dc] rounded-lg bg-white">
                         <thead className="bg-[#f7f5f0]">
                           <tr>
                             <th className="px-3.5 py-3 text-left text-xs font-semibold text-[#1f1e1c] uppercase">Alternatif</th>
-                            <th className="px-3.5 py-3 text-right text-xs font-semibold text-[#1f1e1c] uppercase">C1</th>
-                            <th className="px-3.5 py-3 text-right text-xs font-semibold text-[#1f1e1c] uppercase">C2</th>
-                            <th className="px-3.5 py-3 text-right text-xs font-semibold text-[#1f1e1c] uppercase">C3</th>
-                            <th className="px-3.5 py-3 text-right text-xs font-semibold text-[#1f1e1c] uppercase">C4</th>
-                            <th className="px-3.5 py-3 text-right text-xs font-semibold text-[#1f1e1c] uppercase">C5</th>
+                            <th className="px-3.5 py-3 text-center text-xs font-semibold text-[#1f1e1c] uppercase">C1 (Simpanan)</th>
+                            <th className="px-3.5 py-3 text-center text-xs font-semibold text-[#1f1e1c] uppercase">C2 (Pinjaman)</th>
+                            <th className="px-3.5 py-3 text-center text-xs font-semibold text-[#1f1e1c] uppercase">C3 (Urgensi)</th>
+                            <th className="px-3.5 py-3 text-center text-xs font-semibold text-[#1f1e1c] uppercase">C4 (Tanggungan)</th>
+                            <th className="px-3.5 py-3 text-center text-xs font-semibold text-[#1f1e1c] uppercase">C5 (Umur)</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-[#e6e2dc] text-sm font-mono">
                           {waspasOutput.normalizedMatrix.map((item) => (
                             <tr key={item.id} className="hover:bg-[#fcfbf9] transition-colors">
                               <td className="px-3.5 py-3.5 font-sans font-semibold text-[#1f1e1c]">{item.name}</td>
-                              <td className="px-3.5 py-3.5 text-right text-[#5e5b56]">{item.values.C1.toFixed(4)}</td>
-                              <td className="px-3.5 py-3.5 text-right text-[#5e5b56]">{item.values.C2.toFixed(4)}</td>
-                              <td className="px-3.5 py-3.5 text-right text-[#5e5b56]">{item.values.C3.toFixed(4)}</td>
-                              <td className="px-3.5 py-3.5 text-right text-[#5e5b56]">{item.values.C4.toFixed(4)}</td>
-                              <td className="px-3.5 py-3.5 text-right text-[#5e5b56]">{item.values.C5.toFixed(4)}</td>
+                              <td className="px-3.5 py-3.5 text-center text-[#5e5b56]">{item.values.C1.toFixed(4)}</td>
+                              <td className="px-3.5 py-3.5 text-center text-[#5e5b56]">{item.values.C2.toFixed(4)}</td>
+                              <td className="px-3.5 py-3.5 text-center text-[#5e5b56]">{item.values.C3.toFixed(4)}</td>
+                              <td className="px-3.5 py-3.5 text-center text-[#5e5b56]">{item.values.C4.toFixed(4)}</td>
+                              <td className="px-3.5 py-3.5 text-center text-[#5e5b56]">{item.values.C5.toFixed(4)}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -261,12 +262,12 @@ async function CalculationContent({ searchParams }: PageProps) {
           {/* Ranking & Results Table */}
           {latestCalculation && results.length > 0 && (
             <Card
-              title={<>Tabel Peringkat & Nilai WASPAS (<Tex>{"WSM"}</Tex>, <Tex>{"WPM"}</Tex>, <Tex>{"Q_i"}</Tex>)</>}
+              title={<>Tabel Peringkat dan Nilai WASPAS (<Tex>{"WSM"}</Tex>, <Tex>{"WPM"}</Tex>, <Tex>{"Q_i"}</Tex>)</>}
               description={<>Diurutkan berdasarkan nilai utilitas gabungan <Tex>{"Q_i"}</Tex> terbesar.</>}
               action={
                 <Link href={`/calculation/${latestCalculation.id}/print`}>
                   <Button variant="primary" className="text-xs">
-                    🖨️ Cetak Laporan / PDF
+                    Cetak Laporan / PDF
                   </Button>
                 </Link>
               }
@@ -281,7 +282,7 @@ async function CalculationContent({ searchParams }: PageProps) {
                         <th className="px-3.5 py-3 text-right text-xs font-semibold text-[#1f1e1c] uppercase">Pinjaman Diajukan</th>
                         <th className="px-3.5 py-3 text-right text-xs font-semibold text-[#1f1e1c] uppercase"><Tex>{"WSM"}</Tex></th>
                         <th className="px-3.5 py-3 text-right text-xs font-semibold text-[#1f1e1c] uppercase"><Tex>{"WPM"}</Tex></th>
-                        <th className="px-3.5 py-3 text-right text-xs font-semibold text-[#1f1e1c] uppercase"><Tex>{"Q_i"}</Tex> (Utilitas)</th>
+                        <th className="px-3.5 py-3 text-right text-xs font-semibold text-[#1f1e1c]"><Tex>{"Q_i"}</Tex></th>
                         <th className="px-3.5 py-3 text-center text-xs font-semibold text-[#1f1e1c] uppercase">Status</th>
                       </tr>
                     </thead>
@@ -308,21 +309,6 @@ async function CalculationContent({ searchParams }: PageProps) {
                       })}
                     </tbody>
                   </table>
-                </div>
-
-                {/* Summary Box for Top 3 */}
-                <div className="bg-[#1b4d3e]/5 border border-[#1b4d3e]/20 rounded-xl p-5 space-y-3">
-                  <h4 className="font-bold text-[#1b4d3e] text-sm">Ringkasan Rekomendasi (3 Peringkat Teratas):</h4>
-                  <ul className="text-sm text-[#1f1e1c] list-disc list-inside space-y-1.5">
-                    {topN.map((r) => (
-                      <li key={r.id}>
-                        Peringkat {r.rank}: <strong className="text-[#1b4d3e]">{r.nama}</strong> (<Tex>{"Q_i"}</Tex>: {Number(r.qi).toFixed(4)}, Pinjaman: Rp {r.pinjamanDiajukan.toLocaleString("id-ID")})
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="pt-3 border-t border-[#1b4d3e]/20 text-sm font-bold text-[#1b4d3e]">
-                    Total Pinjaman Diajukan (3 Peringkat Teratas): Rp {totalPinjamanTop3.toLocaleString("id-ID")}
-                  </div>
                 </div>
 
                 {/* Note about final decision */}

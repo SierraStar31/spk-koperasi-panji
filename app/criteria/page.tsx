@@ -25,12 +25,12 @@ async function CriteriaContent() {
         {/* Header Section */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white rounded-2xl p-6 border border-[#e6e2dc] shadow-2xs">
           <div className="space-y-1">
-            <h2 className="text-2xl font-bold tracking-tight text-[#1f1e1c]">Kriteria & Bobot ROC</h2>
+            <h2 className="text-2xl font-bold tracking-tight text-[#1f1e1c]">Kriteria dan Bobot ROC</h2>
             <p className="text-[#5e5b56] text-sm max-w-2xl leading-relaxed">
               Konfigurasi parameter penilaian calon penerima pinjaman Koperasi Panji Borneo Mandiri dengan pembobotan Rank Order Centroid (ROC) secara otomatis.
             </p>
           </div>
-          <Badge variant="rekomendasi">Hanya-Baca (Read-Only)</Badge>
+          <Badge variant="rekomendasi">Hanya Baca</Badge>
         </div>
 
         {/* Criteria Table Card */}
@@ -67,7 +67,7 @@ async function CriteriaContent() {
 
             <details className="p-4 bg-[#1b4d3e]/5 border border-[#1b4d3e]/20 rounded-xl text-xs text-[#1f1e1c]">
               <summary className="font-bold uppercase tracking-wider text-[#1b4d3e] cursor-pointer select-none">
-                Metodologi Pembobotan ROC (Rank Order Centroid)
+                 Pembobotan ROC (Rank Order Centroid)
               </summary>
               <div className="space-y-3 leading-relaxed pt-3">
                 <p>

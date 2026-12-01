@@ -13,7 +13,7 @@ export function LogoutButton() {
     <form action={logoutAction} className="w-full">
       <button
         type="submit"
-        className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 border border-red-300/25 rounded-md text-xs font-medium text-red-500 bg-red-500/10 hover:bg-red-900/20 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#1b4d3e]"
+        className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 border border-red-300/25 rounded-md text-xs font-medium text-red-300 bg-red-500/10 hover:bg-red-900/20 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#1b4d3e]"
       >
         <IconLogout className="w-4 h-4" /> Keluar
       </button>

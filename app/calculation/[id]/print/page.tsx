@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import prisma from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
-import { criteria, calculateRocWeights } from "@/src/lib/criteria";
+import { buildCriteriaSnapshot, type CriterionSnapshot } from "@/src/lib/criteria";
 import { Tex } from "@/src/components/Tex";
 import PrintButton from "./PrintButton";
 
@@ -35,7 +35,10 @@ async function PrintReportContent({ params }: PrintPageProps) {
   }
 
   const results = calculation.results;
-  const weights = calculateRocWeights(criteria.length);
+  const criteriaSnapshot: CriterionSnapshot[] =
+    Array.isArray(calculation.kriteriaBobot) && calculation.kriteriaBobot.length > 0
+      ? (calculation.kriteriaBobot as unknown as CriterionSnapshot[])
+      : buildCriteriaSnapshot();
   const formattedDate = new Date(calculation.createdAt).toLocaleString("id-ID", {
     dateStyle: "full",
     timeStyle: "medium",
@@ -46,7 +49,7 @@ async function PrintReportContent({ params }: PrintPageProps) {
       {/* Top Navbar (hidden during print) */}
       <div className="bg-gray-100 border-b border-gray-200 px-6 py-3 flex justify-between items-center no-print">
         <Link href="/calculation/history" className="text-sm font-medium text-[#1b4d3e] hover:text-[#143a2e] rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1b4d3e]">
-          ← Kembali ke Riwayat
+          Kembali ke Riwayat
         </Link>
         <PrintButton />
       </div>
@@ -98,13 +101,13 @@ async function PrintReportContent({ params }: PrintPageProps) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
-                {criteria.map((c, idx) => (
+                {criteriaSnapshot.map((c) => (
                   <tr key={c.code}>
                     <td className="px-3 py-1.5 font-mono font-medium">{c.code}</td>
                     <td className="px-3 py-1.5">{c.name}</td>
                     <td className="px-3 py-1.5 text-center capitalize">{c.type}</td>
                     <td className="px-3 py-1.5 text-center">{c.priority}</td>
-                    <td className="px-3 py-1.5 text-right font-mono">{weights[idx].toFixed(4)}</td>
+                    <td className="px-3 py-1.5 text-right font-mono">{c.weight.toFixed(4)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -179,7 +182,7 @@ async function PrintReportContent({ params }: PrintPageProps) {
                   <th className="px-3 py-2 text-right font-semibold text-gray-800">Pinjaman Diajukan</th>
                   <th className="px-3 py-2 text-right font-semibold text-gray-800"><Tex>{"WSM"}</Tex></th>
                   <th className="px-3 py-2 text-right font-semibold text-gray-800"><Tex>{"WPM"}</Tex></th>
-                  <th className="px-3 py-2 text-right font-semibold text-gray-800"><Tex>{"Q_i"}</Tex> (Utilitas)</th>
+                  <th className="px-3 py-2 text-right font-semibold text-gray-800"><Tex>{"Q_i"}</Tex> </th>
                   <th className="px-3 py-2 text-center font-semibold text-gray-800">Status</th>
                 </tr>
               </thead>

@@ -14,45 +14,46 @@ model User {
   id           Int      @id @default(autoincrement())
   username     String   @unique
   passwordHash String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt    DateTime @default(now()) @map("dibuat_pada")
+  updatedAt    DateTime @updatedAt @map("diperbarui_pada")
 
-  @@map("users")
+  @@map("pengguna")
 }
 
 model Applicant {
   id               Int      @id @default(autoincrement())
   nama             String
   simpanan         Int
-  pinjamanDiajukan Int
+  pinjamanDiajukan Int      @map("pinjaman_diajukan")
   urgensi          Int
   tanggungan       Int
   umur             Int
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  createdAt        DateTime @default(now()) @map("dibuat_pada")
+  updatedAt        DateTime @updatedAt @map("diperbarui_pada")
 
-  @@map("applicants")
+  @@map("pengaju")
 }
 
 model Calculation {
-  id        Int                 @id @default(autoincrement())
-  createdAt DateTime            @default(now())
-  results   CalculationResult[]
+  id             Int                 @id @default(autoincrement())
+  createdAt      DateTime            @default(now()) @map("dibuat_pada")
+  kriteriaBobot  Json?               @db.JsonB @map("kriteria_bobot")
+  results        CalculationResult[]
 
-  @@map("calculations")
+  @@map("perhitungan")
 }
 
 model CalculationResult {
   id               Int         @id @default(autoincrement())
-  calculationId    Int
+  calculationId    Int         @map("id_perhitungan")
   calculation      Calculation @relation(fields: [calculationId], references: [id], onDelete: Cascade)
-  rank             Int
+  rank             Int         @map("peringkat")
   qi               Decimal     @db.Decimal(10, 6)
   wsm              Decimal     @db.Decimal(10, 6)
   wpm              Decimal     @db.Decimal(10, 6)
   nama             String
   simpanan         Int
-  pinjamanDiajukan Int
+  pinjamanDiajukan Int         @map("pinjaman_diajukan")
   urgensi          Int
   tanggungan       Int
   umur             Int
@@ -61,7 +62,7 @@ model CalculationResult {
   c3               Int
   c4               Int
   c5               Int
-  createdAt        DateTime    @default(now())
+  createdAt        DateTime    @default(now()) @map("dibuat_pada")
 
-  @@map("calculation_results")
+  @@map("hasil_perhitungan")
 }

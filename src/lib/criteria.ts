@@ -19,6 +19,25 @@ export const urgencyOptions = [
   { value: 3, description: "Sangat Mendesak (biaya medis/darurat)" },
 ];
 
+export interface CriterionSnapshot {
+  code: string;
+  name: string;
+  type: "benefit" | "cost";
+  priority: number;
+  weight: number;
+}
+
+export function buildCriteriaSnapshot(): CriterionSnapshot[] {
+  const weights = calculateRocWeights(criteria.length);
+  return criteria.map((c, idx) => ({
+    code: c.code,
+    name: c.name,
+    type: c.type,
+    priority: c.priority,
+    weight: weights[idx],
+  }));
+}
+
 export function calculateRocWeights(m: number): number[] {
   const weights: number[] = [];
   for (let j = 1; j <= m; j++) {

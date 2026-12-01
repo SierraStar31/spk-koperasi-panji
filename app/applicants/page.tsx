@@ -103,7 +103,7 @@ async function ApplicantsContent({ searchParams }: PageProps) {
           </div>
           <Link href="/calculation">
             <Button variant="secondary" className="text-xs">
-              Lanjut ke Perhitungan →
+              Lanjut ke Perhitungan
             </Button>
           </Link>
         </div>
@@ -116,19 +116,19 @@ async function ApplicantsContent({ searchParams }: PageProps) {
           description="Lengkapi seluruh data pengaju lalu simpan."
         >
           <form action={addApplicantAction} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
-            <Input label="Nama Lengkap" name="nama" required placeholder="Contoh: Budi Santoso" />
-            <CurrencyInput label="Jumlah Simpanan (Rp)" name="simpanan" required placeholder="3.500.000" />
-            <CurrencyInput label="Pinjaman Diajukan (Rp)" name="pinjamanDiajukan" required max={3000000} placeholder="2.000.000" />
+            <Input label="Nama Lengkap" name="nama" required/>
+            <CurrencyInput label="Jumlah Simpanan (Rp)" name="simpanan" required  />
+            <CurrencyInput label="Pinjaman Diajukan (Rp)" name="pinjamanDiajukan" required max={3000000} />
             <Select
               label="Tingkat Urgensi (1-3)"
               name="urgensi"
               required
               defaultValue=""
-              placeholder="— Pilih tingkat urgensi —"
+              placeholder="Pilih tingkat urgensi"
               options={urgencyOptions.map((o) => ({ value: o.value, label: `${o.value} = ${o.description}` }))}
             />
-            <PositiveIntInput label="Jumlah Tanggungan" name="tanggungan" min={0} required placeholder="2" />
-            <PositiveIntInput label="Umur (Tahun)" name="umur" min={17} max={80} required placeholder="40" />
+            <PositiveIntInput label="Jumlah Tanggungan" name="tanggungan" min={0} required  />
+            <PositiveIntInput label="Umur (Tahun)" name="umur" min={17} max={80} required  />
             <div className="sm:col-span-2 lg:col-span-3 flex justify-end pt-2">
               <Button type="submit" variant="primary">
                 Simpan Pengaju

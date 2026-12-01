@@ -11,7 +11,7 @@ export function EmptyState({ title, description, action }: EmptyStateProps) {
   return (
     <div className="text-center py-12 px-4 bg-white rounded-xl border border-dashed border-[#e6e2dc]">
       <div className="max-w-md mx-auto space-y-3">
-        <div className="w-12 h-12 mx-auto rounded-full bg-[#1b4d3e]/10 flex items-center justify-center text-[#1b4d3e]">
+        <div className="w-12 h-12 mx-auto rounded bg-[#1b4d3e]/10 flex items-center justify-center text-[#1b4d3e]">
           <IconFolder className="w-6 h-6" />
         </div>
         <h4 className="text-base font-semibold text-[#1f1e1c]">{title}</h4>

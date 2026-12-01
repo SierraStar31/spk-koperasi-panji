@@ -24,28 +24,28 @@ export function AppLayout({ children, sessionUsername }: AppLayoutProps) {
             <h1 className="text-sm font-bold tracking-tight leading-snug break-words">
               Koperasi Panji Borneo Mandiri
             </h1>
-            <p className="text-[11px] text-white/60 leading-tight">
+            <p className="text-[11px] text-white/75 leading-tight">
               SPK Penerima Pinjaman
             </p>
           </div>
         </div>
 
-        {/* Navigation — satu-satunya bagian sidebar yang ikut scroll */}
+        {/* Navigation: satu-satunya bagian sidebar yang ikut scroll */}
         <div className="flex-1 overflow-y-auto px-3 py-4">
-          <p className="px-2 mb-2 text-[10px] font-bold uppercase tracking-widest text-white/50">
+          <p className="px-2 mb-2 text-[10px] font-bold uppercase tracking-widest text-white/75">
             Menu
           </p>
           <NavLinks />
         </div>
 
-        {/* Account — selalu menempel di bawah, tidak ikut scroll */}
+        {/* Account: selalu menempel di bawah, tidak ikut scroll */}
         <div className="px-3 py-4 border-t border-white/15 shrink-0">
-          <p className="px-2 mb-2 text-[10px] font-bold uppercase tracking-widest text-white/50">
+          <p className="px-2 mb-2 text-[10px] font-bold uppercase tracking-widest text-white/75">
             Akun
           </p>
           {sessionUsername && (
             <div className="px-2 mb-3">
-              <p className="text-[11px] text-white/60">Login sebagai</p>
+              <p className="text-[11px] text-white/75">Login sebagai</p>
               <p className="text-sm font-semibold text-white truncate">{sessionUsername}</p>
             </div>
           )}

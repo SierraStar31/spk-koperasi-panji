@@ -52,14 +52,14 @@ async function HistoryContent({ searchParams }: PageProps) {
         {successMessage && <Notification type="success" message={successMessage} />}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <h2 className="text-2xl font-bold text-[#1f1e1c]">Riwayat & Laporan Perhitungan</h2>
+            <h2 className="text-2xl font-bold text-[#1f1e1c]">Riwayat dan Laporan Perhitungan</h2>
             <p className="text-[#5e5b56] text-sm mt-1">
               Arsip laporan perhitungan WASPAS sebelumnya yang tersimpan secara permanen untuk referensi dan cetak laporan resmi.
             </p>
           </div>
           <Link href="/calculation">
             <Button variant="secondary" className="text-xs">
-              ← Kembali ke Perhitungan
+              Kembali ke Perhitungan
             </Button>
           </Link>
         </div>
